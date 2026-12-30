@@ -3,8 +3,30 @@ import * as protocol from './protocol.mjs';
 const HANDSHAKE_PAUSE_MS = 600;
 const WRITE_GAP_MS = 40;
 const RECONNECT_DELAYS_MS = [1000, 3000, 6000];
+const SEARCH_MS = 10000;
 
 const defaultWait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Espera a que el dispositivo se anuncie: Chrome no conecta con uno recordado que aún no ha visto.
+ * Si no llega el anuncio, se sigue adelante y es la propia conexión la que decide.
+ */
+async function waitUntilSeen(device, searchMs) {
+  const search = new AbortController();
+  let timer;
+  try {
+    const seen = new Promise((resolve) => {
+      device.addEventListener('advertisementreceived', resolve, { once: true, signal: search.signal });
+      timer = setTimeout(resolve, searchMs);
+    });
+    await Promise.all([device.watchAdvertisements({ signal: search.signal }), seen]);
+  } catch (error) {
+    console.warn('No se ha podido buscar la luz; se intenta conectar igualmente.', error);
+  } finally {
+    clearTimeout(timer);
+    search.abort();
+  }
+}
 
 /**
  * Una luz conectada por Bluetooth. Las órdenes salen de una en una y, si se
@@ -15,15 +37,19 @@ export class Light {
   #pending = new Map();
   #draining = null;
   #wantConnected = false;
+  #needsSearch;
+  #searchMs;
   #wait;
   #onChange;
 
-  constructor(device, { onChange = () => {}, wait = defaultWait } = {}) {
+  constructor(device, { onChange = () => {}, wait = defaultWait, remembered = false, searchMs = SEARCH_MS } = {}) {
     this.device = device;
     this.status = 'disconnected';
     this.error = '';
     this.#onChange = onChange;
     this.#wait = wait;
+    this.#needsSearch = remembered && typeof device.watchAdvertisements === 'function';
+    this.#searchMs = searchMs;
     device.addEventListener('gattserverdisconnected', () => this.#handleDrop());
   }
 
@@ -57,7 +83,11 @@ export class Light {
   async #open() {
     this.#setStatus('connecting');
     try {
+      if (this.#needsSearch) {
+        await waitUntilSeen(this.device, this.#searchMs);
+      }
       const server = await this.device.gatt.connect();
+      this.#needsSearch = false;
       const service = await server.getPrimaryService(protocol.SERVICE_UUID);
       const characteristic = await service.getCharacteristic(protocol.WRITE_UUID);
       // El saludo apaga la tira, por eso se enciende justo después.

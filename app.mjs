@@ -122,8 +122,8 @@ async function connect(light) {
   }
 }
 
-function register(device) {
-  if (!lights.has(device.id)) lights.set(device.id, new Light(device, { onChange: renderLights }));
+function register(device, { remembered = false } = {}) {
+  if (!lights.has(device.id)) lights.set(device.id, new Light(device, { onChange: renderLights, remembered }));
   renderLights();
   return lights.get(device.id);
 }
@@ -205,9 +205,25 @@ async function start() {
     showNotice('Este navegador no permite usar Bluetooth. Abre la página con Chrome en Android.');
     return;
   }
-  // Donde el navegador lo permite, recupera las luces ya autorizadas.
-  const known = (await navigator.bluetooth.getDevices?.().catch(() => [])) ?? [];
-  known.filter((d) => d.name?.startsWith(protocol.NAME_PREFIX)).forEach(register);
+  await restoreLights();
+}
+
+/** Recupera las luces ya autorizadas y las conecta. Chrome solo lo permite con una opción activada. */
+async function restoreLights() {
+  if (!navigator.bluetooth.getDevices) {
+    $('remember-help').hidden = false;
+    return;
+  }
+  try {
+    const known = await navigator.bluetooth.getDevices();
+    const restored = known
+      .filter((device) => device.name?.startsWith(protocol.NAME_PREFIX))
+      .map((device) => register(device, { remembered: true }));
+    await Promise.all(restored.map(connect));
+  } catch (error) {
+    console.error('Fallo al recuperar las luces', error);
+    showNotice('No se han podido recuperar tus luces. Añádelas de nuevo.');
+  }
 }
 
 start();

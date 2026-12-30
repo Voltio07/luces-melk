@@ -52,6 +52,9 @@ input[type=range]::-webkit-slider-thumb { appearance:none; width:1.75rem; height
 .chip-saved button:last-child { border-radius:0 .6rem .6rem 0; border-left:0; padding-inline:.7rem; }
 .stepper { display:flex; gap:.5rem; margin-top:.4rem; }
 .stepper input { flex:1; min-width:0; text-align:center; }
+#remember-help { margin-top:.75rem; }
+#remember-help summary { cursor:pointer; padding:.6rem 0; }
+#remember-help code { overflow-wrap:anywhere; user-select:all; }
 .hint { color:var(--muted); font-size:.875rem; margin:.6rem 0 0; }
 dialog { background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:.9rem; width:min(22rem, calc(100vw - 2rem)); padding:1.25rem; }
 dialog::backdrop { background:rgb(0 0 0 / .65); }

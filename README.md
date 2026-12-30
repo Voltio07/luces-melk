@@ -10,6 +10,7 @@ Chrome solo permite usar Bluetooth en páginas https. Con GitHub Pages:
 2. En **Settings → Pages**, elige **Deploy from a branch**, rama `main`, carpeta `/ (root)`.
 3. Abre en el móvil la dirección que te da GitHub.
 4. En el menú de Chrome, pulsa **Añadir a pantalla de inicio**.
+5. Para que recuerde las luces y las conecte al abrir, activa `chrome://flags/#enable-web-bluetooth-new-permissions-backend` y añádelas una última vez.
 
 La página no contiene datos personales. Los ajustes se guardan solo en el móvil.
 
