@@ -85,3 +85,37 @@ test('si se desconecta a propósito, no reconecta ni envía', async () => {
   assert.equal(device.gatt.attempts, 1);
   assert.deepEqual(device.writes, []);
 });
+
+const rememberedDevice = (options) => {
+  const device = fakeDevice(options);
+  device.watchAdvertisements = async ({ signal }) => { device.watchSignal = signal; };
+  return device;
+};
+
+test('una luz recordada espera a verla cerca antes de conectar', async () => {
+  const device = rememberedDevice();
+  const light = new Light(device, { wait, remembered: true, searchMs: 5000 });
+  const connecting = light.connect();
+  await tick();
+  assert.equal(device.gatt.attempts, 0);
+  assert.equal(light.status, 'connecting');
+  device.dispatchEvent(new Event('advertisementreceived'));
+  await connecting;
+  assert.equal(light.connected, true);
+  assert.equal(device.watchSignal.aborted, true);
+});
+
+test('si la luz recordada no se anuncia, deja de buscar e informa del fallo', async () => {
+  const device = rememberedDevice({ failures: 1 });
+  const light = new Light(device, { wait, remembered: true, searchMs: 5 });
+  await assert.rejects(light.connect(), /sin respuesta/);
+  assert.equal(light.status, 'disconnected');
+  assert.equal(device.gatt.attempts, 1);
+  assert.equal(device.watchSignal.aborted, true);
+});
+
+test('una luz recordada conecta directamente si el navegador no sabe buscar', async () => {
+  const light = new Light(fakeDevice(), { wait, remembered: true });
+  await light.connect();
+  assert.equal(light.connected, true);
+});
