@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#14161c">
+  <title>Mis luces</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Mis luces</h1>
+      <div class="power" role="group" aria-label="Encendido">
+        <button id="on" type="button">Encender</button>
+        <button id="off" type="button">Apagar</button>
+      </div>
+    </header>
+
+    <div id="strip" aria-hidden="true"></div>
+    <p id="notice" role="status" hidden></p>
+
+    <section aria-labelledby="h-lights">
+      <h2 id="h-lights">Luces</h2>
+      <ul id="lights"></ul>
+      <button id="add" class="wide" type="button">Añadir una luz</button>
+    </section>
+
+    <fieldset id="controls">
+      <legend class="sr">Controles</legend>
+      <section aria-labelledby="h-color">
+        <h2 id="h-color">Color</h2>
+        <div id="swatches" class="swatches"></div>
+        <label for="hue">Tono</label>
+        <input id="hue" type="range" min="0" max="359" step="1">
+        <label for="saturation">Intensidad <output id="saturation-out"></output></label>
+        <input id="saturation" type="range" min="0" max="100" step="1">
+      </section>
+
+      <section aria-labelledby="h-brightness">
+        <h2 id="h-brightness"><label for="brightness">Brillo</label> <output id="brightness-out"></output></h2>
+        <input id="brightness" type="range" min="1" max="100" step="1">
+      </section>
+
+      <section aria-labelledby="h-effects">
+        <h2 id="h-effects">Efectos</h2>
+        <div id="effects" class="chips"></div>
+        <label for="speed">Velocidad <output id="speed-out"></output></label>
+        <input id="speed" type="range" min="0" max="100" step="1">
+        <div class="explore">
+          <label for="effect-id">Explorar por número</label>
+          <div class="stepper">
+            <button id="prev" type="button" aria-label="Efecto anterior">−</button>
+            <input id="effect-id" type="number" inputmode="numeric" min="0" max="255">
+            <button id="next" type="button" aria-label="Efecto siguiente">+</button>
+            <button id="save" type="button">Guardar</button>
+          </div>
+          <p class="hint">Tu modelo puede tener más efectos que los de la lista. Si uno te gusta, guárdalo con un nombre.</p>
+        </div>
+      </section>
+    </fieldset>
+  </main>
+
+  <dialog id="save-dialog">
+    <form method="dialog">
+      <h2>Guardar el efecto <span id="save-id"></span></h2>
+      <label for="save-name">Nombre</label>
+      <input id="save-name" type="text" maxlength="24" autocomplete="off" required>
+      <div class="actions">
+        <button type="submit" value="cancel" formnovalidate>Cancelar</button>
+        <button type="submit" value="ok" class="primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
