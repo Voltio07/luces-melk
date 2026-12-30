@@ -46,8 +46,9 @@ export const brightness = (percent) =>
 export const effect = (id) =>
   frame(0x7e, 0x05, 0x03, toInt(id, 0, MAX_EFFECT), 0x06, 0xff, 0xff, 0x00, 0xef);
 
+// elkbledom documenta 0-255, pero en las luces reales el efecto se para al pasar de ~107.
 export const speed = (percent) =>
-  frame(0x7e, 0x04, 0x02, Math.round((toInt(percent, 0, 100) * 255) / 100), 0xff, 0xff, 0xff, 0x00, 0xef);
+  frame(0x7e, 0x04, 0x02, toInt(percent, 0, 100), 0xff, 0xff, 0xff, 0x00, 0xef);
 
 /** Tono 0-360 e intensidad 0-100 (0 = blanco) a RGB, siempre a valor máximo. */
 export const hueToRgb = (hue, saturation) => {
