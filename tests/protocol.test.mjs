@@ -11,7 +11,7 @@ test('las tramas coinciden con las publicadas para MELK-OA10', () => {
   assert.equal(hex(p.color({ r: 255, g: 16, b: 0 })), '7e000503ff100000ef');
   assert.equal(hex(p.brightness(100)), '7e04016401ffff00ef');
   assert.equal(hex(p.effect(207)), '7e0503cf06ffff00ef');
-  assert.equal(hex(p.speed(100)), '7e0402ffffffff00ef');
+  assert.equal(hex(p.speed(100)), '7e040264ffffff00ef');
 });
 
 test('limita los valores fuera de rango', () => {
